@@ -17,8 +17,8 @@
         stroke: pv((right: 0.6pt + c-steel-600), 0.6pt + c-steel-600),
       )[
         #align(center + horizon)[
-          #text(font: font-mono, size: 6.8pt, fill: pv(c-paper, c-ink), weight: 600)[#f.at(0)] \
-          #text(font: font-mono, size: 6pt, fill: pv(brand-primary, amber-txt))[#f.at(1)]
+          #text(font: font-mono, top-edge: mono-edge, size: 6.8pt, fill: pv(c-paper, c-ink), weight: 600)[#f.at(0)] \
+          #text(font: font-mono, top-edge: mono-edge, size: 6pt, fill: pv(brand-primary, amber-txt))[#f.at(1)]
         ]
       ])
     )
@@ -120,7 +120,7 @@
 // For tables full of long Rust and Lean identifiers, which would otherwise overflow their
 // columns as unbreakable code boxes.
 #let breakable-code(body) = {
-  show raw.where(block: false): it => text(font: font-mono, size: 7.4pt, fill: c-ink,
+  show raw.where(block: false): it => text(font: font-mono, top-edge: mono-edge, size: 7.4pt, fill: c-ink,
     it.text.replace("_", "_\u{200B}").replace(".", ".\u{200B}"))
   body
 }

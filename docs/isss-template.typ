@@ -61,7 +61,10 @@
 // ─── FONT STACKS ───────────────────────────────────────────
 #let font-display = "Barlow"          // Barlow Condensed, stretch 75%
 #let font-body    = "Space Grotesk"
-#let font-mono    = "IBM Plex Mono"
+#let font-mono    = ("JetBrains Mono", "DejaVu Sans Mono")
+// JetBrains Mono is taller than IBM Plex Mono, which the layout was set in. Every monospace
+// text uses Plex Mono's cap height as its top edge, so code keeps the old line pitch.
+#let mono-edge    = 0.698em
 #let font-math    = "DejaVu Math TeX Gyre"
 
 #let PAGE-MARGIN = 20mm
@@ -91,15 +94,15 @@
 
 // Label / UI — mono, uppercase, widest tracking
 #let label(fill: amber-txt, size: 7pt, body) = text(
-  font: font-mono, weight: 500, size: size, fill: fill, tracking: 1.4pt,
+  font: font-mono, top-edge: mono-edge, weight: 500, size: size, fill: fill, tracking: 1.4pt,
 )[#upper(body)]
 
 #let label-sm(fill: fg-muted, body) = text(
-  font: font-mono, weight: 500, size: 5.8pt, fill: fill, tracking: 1.2pt,
+  font: font-mono, top-edge: mono-edge, weight: 500, size: 5.8pt, fill: fill, tracking: 1.2pt,
 )[#upper(body)]
 
 // Inline code
-#let cd(body) = text(font: font-mono, size: 8.2pt, fill: c-ink)[#body]
+#let cd(body) = text(font: font-mono, top-edge: mono-edge, size: 8.2pt, fill: c-ink)[#body]
 
 // ISSS-native emphasis (Space Grotesk ships no italic)
 #let key(body) = text(weight: 700, fill: fg-primary)[#body]
@@ -132,7 +135,7 @@
       inset: (x: pv(10pt, 6pt), y: 10pt),
       radius: 0pt, breakable: false, above: 0pt,
     )[
-      #set text(font: font-mono, size: pv(7.8pt, 7.4pt), fill: pv(c-paper, c-ink))  // print: 0.95x
+      #set text(font: font-mono, top-edge: mono-edge, size: pv(7.8pt, 7.4pt), fill: pv(c-paper, c-ink))  // print: 0.95x
       #set par(leading: 0.62em, justify: false)
       #body
     ]
@@ -265,7 +268,7 @@
           label-sm[#if copyright != "" [#copyright — #date] else [#author — #date]],
           // Zero-pad to two digits. `display("01")` would render page 10
           // as "010", since the pattern repeats rather than widening.
-          text(font: font-mono, weight: 600, size: 8pt, fill: fg-primary)[
+          text(font: font-mono, top-edge: mono-edge, weight: 600, size: 8pt, fill: fg-primary)[
             #context {
               let n = counter(page).get().first()
               if n < 10 { "0" + str(n) } else { str(n) }
@@ -288,11 +291,16 @@
   set enum(indent: 6pt, body-indent: 6pt, spacing: 0.72em)
   show list.item: it => block(inset: (left: 0pt))[#it]
 
+  // Typst's built-in raw style sets its own font, so every raw element (inline and in
+  // codepanel) needs this show-set rule to get font-mono. It is not a transforming rule,
+  // so it does not re-fire (see the note below).
+  show raw: set text(font: font-mono, top-edge: mono-edge)
+
   // Inline raw
   set raw(theme: "isss-print.tmTheme") if for-print
   show raw.where(block: false): it => box(
     fill: pv(bg-sunken, none), inset: (x: 2.6pt, y: 1pt), outset: (y: 2.4pt), radius: 0pt,
-    text(font: font-mono, size: 8.1pt, fill: c-ink)[#it],
+    text(font: font-mono, top-edge: mono-edge, size: 8.1pt, fill: c-ink)[#it],
   )
 
   // NOTE: there is deliberately no `show raw.where(block: true)` rule here.
@@ -312,7 +320,7 @@
         block(fill: brand-primary, inset: (x: 7pt, y: 4pt))[
           // Zero-pad to two digits without the "010" that display("01")
           // produces once the counter reaches 10.
-          #text(font: font-mono, weight: 600, size: 9pt, fill: c-black)[
+          #text(font: font-mono, top-edge: mono-edge, weight: 600, size: 9pt, fill: c-black)[
             #context {
               let n = counter(heading).get().first()
               if n < 10 { "0" + str(n) } else { str(n) }
@@ -369,10 +377,10 @@
        #text(size: 9pt, fill: cover-ink, weight: 500)[#author]],
       ..if contact != "" {
         ([#label-sm(fill: c-steel-500)[Contact] \ #v(2pt)
-          #text(font: font-mono, size: 8pt, fill: cover-ink)[#contact]],)
+          #text(font: font-mono, top-edge: mono-edge, size: 8pt, fill: cover-ink)[#contact]],)
       },
       [#label-sm(fill: c-steel-500)[Issued] \ #v(2pt)
-       #text(font: font-mono, size: 8pt, fill: cover-ink)[#date]],
+       #text(font: font-mono, top-edge: mono-edge, size: 8pt, fill: cover-ink)[#date]],
     )
     #if copyright != "" {
       v(14pt)
