@@ -100,7 +100,7 @@
       block(width: 100%, fill: pv(bg, none), inset: (x: 9pt, y: 6pt), below: 2pt,
         stroke: pv(none, (left: 3pt + rule, rest: 0.5pt + border-default)))[
         #grid(columns: (34%, 1fr), column-gutter: 10pt,
-          text(font: font-display, stretch: 75%, weight: 700, size: 11pt, fill: pv(fg, c-ink))[#upper(title)],
+          text(font: font-display, size: 12pt, fill: pv(fg, c-ink))[#title],
           text(size: 7.6pt, fill: pv(fg, c-ink))[#detail])
       ]
     }
@@ -112,8 +112,8 @@
 }
 
 // Pull quote / key statement.
-#let keypoint(body) = block(width: 100%, inset: (left: 10pt, y: 4pt), stroke: (left: 2.5pt + brand-primary), above: 12pt, below: 12pt)[
-  #text(font: font-display, stretch: 75%, weight: 700, size: 13pt)[#upper(body)]
+#let keypoint(body) = block(width: 100%, inset: (left: 10pt, y: 4pt), stroke: (left: 2.5pt + c-brand), above: 12pt, below: 12pt)[
+  #text(font: font-display, size: 14pt)[#body]
 ]
 
 // Inside `body`, inline code is set as plain monospace text that may break after `_` or `.`.
