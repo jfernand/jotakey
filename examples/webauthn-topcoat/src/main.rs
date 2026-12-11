@@ -33,9 +33,10 @@ use topcoat::{
     context::{Cx, app_context},
     cookie::RouterBuilderCookieExt,
     router::{
-        Router,
+        Body, HeaderValue, Router,
         content::{Css, Js, Json},
         error::{SeeOther, see_other},
+        header::{CACHE_CONTROL, CONTENT_TYPE, HeaderName},
         page, route,
     },
     session::{self, RouterBuilderSessionExt, SessionConfig},
@@ -86,6 +87,9 @@ async fn main() {
         .page(home)
         .route(app_js)
         .route(app_css)
+        .route(font_engschrift)
+        .route(font_plex_400)
+        .route(font_plex_600)
         .route(register_start)
         .route(register_finish)
         .route(login_start)
@@ -190,10 +194,15 @@ async fn home(cx: &Cx) -> Result<impl View> {
             </head>
             <body>
                 <main class=(if signed_in { "signed-in" } else { "" })>
-                    <h1>"Jotakey demo"</h1>
+                    <p class="kicker">
+                        <svg viewBox="0 0 48 48" aria-hidden="true"><polygon fill="#F5B800" points="28,2 10,26 22,26 14,46 42,20 28,20 40,2"/></svg>
+                        "Industrial Strength Software Services · Jotakey"
+                    </p>
+                    <div class="plate"><span class="cell"></span><h1>"Jotakey demo"</h1></div>
                     <p class="lead">"A relying party demo. Register a security key, then sign in with it."</p>
                     if signed_in {
                         <section class="card ok">
+                            <span class="tab">"Account"</span>
                             <h2>"Signed in as " (name.as_str())</h2>
                             if let Some(jotakey) = &jotakey {
                                 <p class="jotakey">(jotakey.as_str())</p>
@@ -218,6 +227,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </section>
                     } else {
                         <section class="card">
+                            <span class="tab">"Sign in"</span>
                             <label for="username">"Username"</label>
                             <input id="username" autocomplete="username" placeholder="alice" required="">
                             <div class="row">
@@ -228,6 +238,7 @@ async fn home(cx: &Cx) -> Result<impl View> {
                         </section>
                         if !usernames.is_empty() {
                             <section class="card">
+                                <span class="tab">"Users"</span>
                                 <h2>"Registered users"</h2>
                                 <p class="note">"Click a name to sign in with its key."</p>
                                 <div class="row">
@@ -264,6 +275,36 @@ async fn app_js() -> Result<Js<&'static str>> {
 #[route(GET "/app.css")]
 async fn app_css() -> Result<Css<&'static str>> {
     Ok(Css(include_str!("app.css")))
+}
+
+// The ISSS v2 fonts, the same files the report bundles (docs/fonts; infra/build.sh sends
+// them into the build). TGL 0-1451 Engschrift carries no licence text; Javier decided on
+// 2026-12-11 to serve it. IBM Plex Sans is under the SIL Open Font License 1.1.
+type Font = ([(HeaderName, HeaderValue); 2], Body);
+
+fn font(bytes: &'static [u8]) -> Font {
+    (
+        [
+            (CONTENT_TYPE, HeaderValue::from_static("font/ttf")),
+            (CACHE_CONTROL, HeaderValue::from_static("public, max-age=604800")),
+        ],
+        Body::from(bytes),
+    )
+}
+
+#[route(GET "/fonts/engschrift.ttf")]
+async fn font_engschrift() -> Result<Font> {
+    Ok(font(include_bytes!("../../../docs/fonts/TGL_0-1451Eng.ttf")))
+}
+
+#[route(GET "/fonts/plex-sans-400.ttf")]
+async fn font_plex_400() -> Result<Font> {
+    Ok(font(include_bytes!("../../../docs/fonts/IBMPlexSans-Regular.ttf")))
+}
+
+#[route(GET "/fonts/plex-sans-600.ttf")]
+async fn font_plex_600() -> Result<Font> {
+    Ok(font(include_bytes!("../../../docs/fonts/IBMPlexSans-SemiBold.ttf")))
 }
 
 #[derive(Deserialize)]

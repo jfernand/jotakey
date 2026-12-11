@@ -7,7 +7,8 @@
 # The source goes in and the binary comes out as tar streams rather than a bind mount, so
 # this works wherever the checkout lives (Docker Desktop shares only some host paths). The
 # demo uses jotakey-core's CBOR decoder, so the stream also carries that crate and the root
-# Cargo.toml, whose [workspace.package] it inherits from.
+# Cargo.toml, whose [workspace.package] it inherits from, and the three fonts the page serves
+# (docs/fonts).
 # Docker volumes cache the toolchain, the crates and the build between runs.
 #
 # The page's footer names the commit (JOTAKEY_COMMIT), so the build refuses a working tree
@@ -19,7 +20,7 @@
 set -eu
 EXAMPLE=$(cd "$(dirname "$0")/.." && pwd)
 REPO=$(git -C "$EXAMPLE" rev-parse --show-toplevel)
-SOURCES="Cargo.toml crates/jotakey-core examples/webauthn-topcoat/Cargo.toml examples/webauthn-topcoat/Cargo.lock examples/webauthn-topcoat/src"
+SOURCES="Cargo.toml crates/jotakey-core examples/webauthn-topcoat/Cargo.toml examples/webauthn-topcoat/Cargo.lock examples/webauthn-topcoat/src docs/fonts/TGL_0-1451Eng.ttf docs/fonts/IBMPlexSans-Regular.ttf docs/fonts/IBMPlexSans-SemiBold.ttf"
 TOOLCHAIN=1.98.0   # Cargo.toml rust-version
 OUT="$EXAMPLE/target/lambda"
 COMMIT=$(git -C "$REPO" rev-parse HEAD)

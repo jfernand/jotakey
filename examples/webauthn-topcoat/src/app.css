@@ -1,42 +1,84 @@
 /* (c) Javier Fernandez @ JotaSoft 2026 */
+/* ISSS v2, "enamel blue": framed boxes with label tabs, a data-plate title, TGL 0-1451
+   Engschrift for display (one weight, mixed case), IBM Plex Sans for text. The fonts are
+   served by this app (src/main.rs, /fonts/...). Yellow appears only on the Warning tab and
+   the bolt. Contrast: every text/background pair is WCAG AA or better. */
+@font-face { font-family: "TGL 0-1451 Engschrift"; src: url("/fonts/engschrift.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("/fonts/plex-sans-400.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; src: url("/fonts/plex-sans-600.ttf") format("truetype"); font-display: swap; }
+
 :root {
-  --bg: #f0ebe1;
-  --card: #fafaf8;
-  --ink: #1a1a1a;
-  --muted: #666;
-  --accent: #f5b800;
-  --ok: #1a7a3c;
-  --error: #cc2200;
+  --font-display: "TGL 0-1451 Engschrift", "IBM Plex Sans Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --bg: #f0ebe1;          /* paper */
+  --sunken: #e6dfd1;
+  --ink: #1a1a1a;         /* 14.6:1 */
+  --muted: #666;          /* 4.8:1 */
+  --brand: #2e5c8a;       /* frames, tabs, buttons; paper text on it 5.9:1 */
+  --brand-txt: #1f3f5f;   /* links and accents, 9.1:1 */
+  --frame: #2e5c8a;
+  --brand-pale: #8fb0cc;  /* fills only */
+  --on-brand: #f0ebe1;
+  --yellow: #f5b800;      /* only the Warning tab and the bolt */
+  --ok: #1a7a3c;          /* 4.5:1 */
+  --error: #b01e00;       /* 5.8:1 */
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #161616; --card: #242424; --ink: #f0ebe1; --muted: #aaa; }
+  :root {
+    --bg: #161616; --sunken: #222; --ink: #f0ebe1; --muted: #aaa;
+    --brand-txt: #8fb0cc;  /* the pale blue reads as text on dark, 8.0:1 */
+    --frame: #6f93b5;      /* box frames: the enamel blue is too dark to see on black */
+    --ok: #4cbb6f; --error: #ff7a5c;
+  }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
-main { max-width: 32rem; margin: 0 auto; padding: 3rem 1rem; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font-body); }
+main { max-width: 34rem; margin: 0 auto; padding: 2.5rem 1rem 3rem; }
 main.signed-in { max-width: 64rem; }
-h1 { margin: 0 0 0.25rem; letter-spacing: 0.02em; }
-h2 { margin-top: 0; font-size: 1.15rem; }
+a { color: var(--brand-txt); }
+
+/* Title: the bolt and a mono kicker above a data plate (an empty blue cell, the title beside it) */
+.kicker { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.5rem;
+  font: 500 0.8rem/1.2 var(--font-mono); color: var(--muted); }
+.kicker svg { width: 0.75rem; height: 0.75rem; flex: none; }
+.plate { display: flex; border: 1px solid var(--ink); margin-bottom: 0.75rem; }
+.plate .cell { flex: none; width: 2.6rem; background: var(--brand); }
+.plate h1 { margin: 0; padding: 0.55rem 0.9rem 0.45rem; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
+h1 { font-size: 2.6rem; line-height: 1.05; }
+h2 { margin: 0 0 0.5rem; font-size: 1.6rem; line-height: 1.1; }
+h3 { margin: 1.25rem 0 0.4rem; font-size: 1.3rem; line-height: 1.1; }
 .lead, .note { color: var(--muted); }
 .note { font-size: 0.875rem; }
-footer { margin-top: 3rem; }
+footer { margin-top: 3rem; font-family: var(--font-mono); font-size: 0.8rem; }
 footer a { color: inherit; font-variant-numeric: tabular-nums; }
-.card { background: var(--card); border-top: 4px solid var(--accent); padding: 1.25rem; margin: 1.5rem 0; }
-.card.ok { border-top-color: var(--ok); }
+
+/* Framed box with a label tab on its top rule */
+.card { position: relative; border: 1px solid var(--frame); padding: 1.5rem 1.25rem 1.25rem; margin: 2rem 0 1.5rem; }
+.tab { position: absolute; top: -0.7rem; left: 0.9rem; padding: 0.05rem 0.4rem;
+  background: var(--brand); color: var(--on-brand);
+  font: 0.95rem/1.25 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
+
 label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
-input { width: 100%; padding: 0.6rem; font: inherit; border: 1px solid var(--muted); background: transparent; color: inherit; }
+input { width: 100%; padding: 0.6rem; font: inherit; border: 1px solid var(--ink); background: var(--sunken); color: inherit; }
+input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
 .row { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
 form { margin: 0; }
-button { font: inherit; font-weight: 600; padding: 0.6rem 1rem; border: 0; background: var(--accent); color: #0e0e0e; cursor: pointer; }
-button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--muted); }
+button { font: inherit; font-weight: 600; padding: 0.6rem 1rem; border: 1px solid var(--brand); background: var(--brand); color: var(--on-brand); cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button.quiet { background: transparent; color: var(--ink); border-color: var(--ink); }
 button.remove { margin-top: 0.75rem; }
 button:disabled { opacity: 0.5; cursor: wait; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0; }
-dt { color: var(--muted); }
+dt { color: var(--muted); font: 0.85rem/1.75 var(--font-mono); }
 dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
-.jotakey { font-weight: 600; border-left: 4px solid var(--accent); padding-left: 0.75rem; }
+/* The key's model: a pale-blue chip, ink text in both themes */
+.jotakey { display: inline-block; font-weight: 600; background: var(--brand-pale); color: #1a1a1a; padding: 0.15rem 0.6rem; }
 #status.ok { color: var(--ok); }
 #status.error { color: var(--error); }
-#status.warning { color: var(--ink); border-left: 4px solid var(--accent); padding-left: 0.75rem; }
+/* Warning: the one box that stands apart, a heavier ink frame and the yellow tab */
+#status.warning { position: relative; border: 2px solid var(--ink); padding: 1.1rem 1rem 0.75rem; margin-top: 1.75rem; }
+#status.warning::before { content: "Warning"; position: absolute; top: -0.75rem; left: 0.9rem; padding: 0.05rem 0.4rem;
+  background: var(--yellow); color: #1a1a1a; font: 0.95rem/1.25 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }
